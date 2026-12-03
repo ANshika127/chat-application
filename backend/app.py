@@ -601,14 +601,14 @@ def edit_message(message_id):
             "error":"Request data is required"
         },400
 
-    content= data.get("content","").strip()
+    content = data.get("content","").strip()
 
     if not content:
         return{
             "error":"Message content is requried"
         },400
 
-    message.content= content
+    message.content = content
 
     db.session.commit()
 

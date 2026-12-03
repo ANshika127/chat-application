@@ -145,26 +145,41 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
     const trimmedText = messageText.trim();
 
     if (editingMessage) {
-      setChatData((previousChats)=>
-        previousChats.map((chat) =>{
-          if (chat.id !== selectedChat){
-            return chat;
-          }
-          
-          const updatedMessages = chat.messages.map((message)=>
-            message.id === editingMessage.id ? {...message, content: trimmedText} : message
-          );
+      try {
+        await apiRequest(`/messages/${editingMessage.id}`,{
+          method: "PUT",
+          token: authToken,
+          body: {
+            content: trimmedText,
+          },
+        });
+        setChatData((previousChats) =>
+          previousChats.map((chat) =>{
+            if (chat.id !== selectedChat) {
+              return chat;
+            }
 
-          const latestMessage = updatedMessages[updatedMessages.length - 1];
-          return {
-            ...chat,
-            messages: updatedMessages,
-            message:latestMessage?.content ?? "",
-          };
-        })
-      );
-      setEditingMessage(null);
-      setMessageText("");
+            const updatedMessages = chat.messages.map((message) =>
+              message.id == editingMessage.id 
+              ? {...message, content: trimmedText }
+              : message 
+            );
+
+            const latestMessage = updatedMessages[updatedMessages.length - 1];
+            return {
+              ...chat,
+              messages: updatedMessages,
+              message: latestMessage?.content ?? "",
+            };
+          })
+        );
+
+        setEditingMessage(null);
+        setMessageText("");
+        
+      } catch (error) {
+        console.log("Could not edit message:", error);
+      }
       return;
     }
 

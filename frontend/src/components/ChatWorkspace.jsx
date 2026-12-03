@@ -176,7 +176,7 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
 
         setEditingMessage(null);
         setMessageText("");
-        
+
       } catch (error) {
         console.log("Could not edit message:", error);
       }
@@ -597,39 +597,41 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
             cancelLabel="Cancel"
             danger={true}
             onCancel={() => setMessageToDelete(null)}
-            onConfirm={() => {
+            onConfirm={async () =>{
               const messageId = messageToDelete.id;
-
-              setChatData((previousChats) =>
+              try {
+                await apiRequest(`/messages/${messageId}`,{
+                  method: "DELETE",
+                  token: authToken,
+                });
+                setChatData((previousChats)=> 
                 previousChats.map((chat) => {
-                  if (chat.id !== selectedChat) return chat;
+                  if(chat.id !== selectedChat) return chat;
 
                   const updatedMessages = chat.messages.filter(
                     (item) => item.id !== messageId
                   );
 
-                  const latestMessage =
-                    updatedMessages[updatedMessages.length - 1];
+                  const latestMessage = updatedMessages[updatedMessages.legth - 1]
 
                   return {
                     ...chat,
                     messages: updatedMessages,
-                    message: latestMessage?.content ?? "No messages yet",
+                    message: latestMessage?. content ?? "No messages yet",
                     time: latestMessage?.time ?? "",
                   };
-                })
-              );
-
-              if (editingMessage?.id === messageId) {
-                setEditingMessage(null);
-                setMessageText("");
+                }));
+                if (editingMessage?.id === messageId){
+                  setEditingMessage(null);
+                  setMessageText("");
+                }
+                if (replyingTo?.id === messageId){
+                  setReplyingTo(null);
+                }
+                setMessageToDelete(null);
+              } catch(error){
+                console.log("Could not delete message:", error);
               }
-
-              if (replyingTo?.id === messageId) {
-                setReplyingTo(null);
-              }
-
-              setMessageToDelete(null);
             }}
           />
       )}

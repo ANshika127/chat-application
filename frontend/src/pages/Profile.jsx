@@ -60,12 +60,32 @@ function Profile( {onLogout,authToken} ){
     setShowLogoutDialog(false);
   };
 
-  const handleSave = (updatedProfile) =>{
-    setProfile((previous) => ({
-      ...previous,
-      ...updatedProfile,
-    }));
-    setIsEditing(false);
+  
+  const handleSave = async (updatedProfile) => {
+    try {
+      await apiRequest("/users/me", {
+        method: "PUT",
+        token: authToken,
+        body: {
+          name: updatedProfile.name,
+          username: updatedProfile.username,
+          bio : updatedProfile.bio,
+          phone_no: updatedProfile.phone,
+          dob: updatedProfile.dob,
+        },
+      });
+
+      setProfile((previous) =>({
+        ...previous,
+        ...updatedProfile,
+      }));
+
+      setIsEditing(false);
+
+    } catch (error) {
+      console.error("Could not update profile:", error);
+      alert(error.message);
+    }
   };
 
   if(isLoading){

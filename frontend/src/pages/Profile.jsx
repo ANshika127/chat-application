@@ -1,18 +1,10 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { apiRequest } from "../services/api";
 import { Pencil , LogOut } from "lucide-react";
 import EditProfile from "./EditProfile";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "./Profile.css";
 
-
-const initialProfile = {
-    name: "Anshika Sharma",
-    username: "anshi.codes",
-    email: "anshi@example.com",
-    phone: "+91 98765 43210",
-    dob: "2007-03-14",
-    bio: "UI designer",
-};
 
 function formatDate(date){
   if (!date) return "";
@@ -30,15 +22,43 @@ function formatDate(date){
   });
 }
 
-function Profile( {onLogout} ){
-  const [profile, setProfile ] = useState(initialProfile);
+function Profile( {onLogout,authToken} ){
+  const [profile, setProfile ] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const[isEditing, setIsEditing] = useState(false);
   const[showLogoutDialog, setShowLogoutDialog] = useState(false);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const data = await apiRequest("/users/me",{
+          token: authToken,
+        });
+        setProfile({
+          name: data.name,
+          username: data.username,
+          email: data.email,
+          phone: data.phone_no,
+          dob: data.dob || "",
+          bio: data.bio || "",
+        });
+
+      } catch (error) {
+        console.log("Couldnt fetch profile:",error);
+        setError(error.message);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    if (authToken){
+      fetchProfile();
+    }
+  },[authToken]);
 
   const handleLogoutCancel = () =>{
     setShowLogoutDialog(false);
   };
-
 
   const handleSave = (updatedProfile) =>{
     setProfile((previous) => ({
@@ -47,6 +67,16 @@ function Profile( {onLogout} ){
     }));
     setIsEditing(false);
   };
+
+  if(isLoading){
+    return <p>Loading profile...</p>;
+  }
+  if(error){
+    return <p> Could not load profile: {error}</p>;
+  }
+  if (!profile){
+    return <p>Profile not found.</p>;
+  }
 
   if(isEditing) {
     return (

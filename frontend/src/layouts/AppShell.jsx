@@ -272,7 +272,10 @@ function AppShell() {
             />
 
             {activeView === "profile" ? (
-              <Profile onLogout ={handleLogout} />
+              <Profile 
+                onLogout ={handleLogout}
+                authToken = {authToken}
+               />
             ) : activeView === "settings" ? (
               <SettingsPage 
                 onOpenProfile={()=> setActiveView("profile")}

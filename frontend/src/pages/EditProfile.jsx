@@ -11,7 +11,7 @@ function EditProfile({ profile, onSave, onCancel }) {
   });
 
   const handleChange = (event) => {
-    const {name ,value} = event.target;
+    const {name, value} = event.target;
 
     setFormData((previous) => ({
       ...previous,

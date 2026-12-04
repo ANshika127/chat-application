@@ -6,6 +6,13 @@ db = SQLAlchemy()
 class User(db.Model):
     __tablename__ = "users"
 
+    __table_args__ = (
+        db.CheckConstraint(
+            "phone_no ~ '^[0-9]{10}$'",
+            name = "users_phone_no_check"
+        ),
+    )
+
     user_id = db.Column(db.Integer, primary_key=True)
 
     username = db.Column(
@@ -112,6 +119,17 @@ class Messages(db.Model):
     message_type= db.Column(
         db.String(20),
         nullable = False
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "message_type IN ('text', 'image', 'video', 'document', 'gif', 'audio')",
+            name="messages_message_type_check"
+        ),
+        db.CheckConstraint(
+            "status IN ('sent', 'delivered', 'seen')",
+            name="messages_status_check"
+        ),
     )
 
     sent_at = db.Column(

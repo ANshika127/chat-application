@@ -32,10 +32,12 @@ CREATE TABLE chat_participants(
   PRIMARY KEY (chat_id , user_id),
 
   FOREIGN KEY(chat_id)
-     REFERENCES chats(chat_id),
+     REFERENCES chats(chat_id)
+     ON DELETE CASCADE,
 
   FOREIGN KEY(user_id)
      REFERENCES users(user_id)
+     ON DELETE CASCADE
 );
 
 -- Messages table 

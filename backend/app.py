@@ -17,7 +17,16 @@ DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 app = Flask(__name__)
-CORS(app, origins=["http://127.0.0.1:5173","http://localhost:5173"])
+
+FRONTEND_ORIGINS = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://127.0.0.1:5173,http://localhost:5173"
+)
+
+CORS(
+    app,
+    origins=[origin.strip() for origin in FRONTEND_ORIGINS.split(",") if origin.strip()]
+)
 
 app.config["JWT_SECRET_KEY"] =os.getenv("JWT_SECRET_KEY")
 jwt = JWTManager(app)

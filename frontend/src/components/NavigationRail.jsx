@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./NavigationRail.css";
-import { Home , MessageCircle, Bell, Settings , LogOut } from "lucide-react";
+import { Home, MessageCircle, Settings , LogOut } from "lucide-react";
 import ConfirmationDialog from "./ConfirmationDialog";
 
 function NavigationRail({ activeView , setActiveView, onLogout, onHomeClick }) {

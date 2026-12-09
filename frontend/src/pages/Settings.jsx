@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserRound, ChevronRight, Sun, Moon,Bell, Volume2, Shield, LogOut } from "lucide-react";
+import { ChevronRight, Sun, Moon,Bell, Volume2, Shield, LogOut } from "lucide-react";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "./Settings.css";
 

@@ -29,7 +29,7 @@ function Register({ onRegister , onOpenLogin }){
     setError("");
 
     try{
-      const result = await registerUser({
+      await registerUser({
         name: name.trim(),
         username: username.trim(),
         email: email.trim(),

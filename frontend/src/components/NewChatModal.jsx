@@ -20,10 +20,8 @@ function NewChatModal({ onClose , onSelectContact, authToken }){
   });
 
   useEffect(() => {
-    if(!authToken){
-      setLoading(false);
-      return;
-    }
+    if(!authToken) return;
+
     const fetchContacts = async () =>{
       try{
         setContactsError("");
@@ -94,11 +92,13 @@ function NewChatModal({ onClose , onSelectContact, authToken }){
           />
         </div>
         <div className="new-chat-people">
-          {loading ? (
+          {!authToken ? (
+            <p className="new-chat-empty">Please log in to view people.</p>
+          ) : loading ? (
             <p className="new-chat-empty">Loading People...</p>
-          ):contactsError ? (
+          ) : contactsError ? (
             <p className="new-chat-empty">{contactsError}</p>
-          ): filteredContacts.length > 0 ? (
+          ) : filteredContacts.length > 0 ? (
             filteredContacts.map((contact) => (
               <div className="new-chat-person" key={contact.id}>
                 <div className={`new-chat-avatar ${contact.color}`}>
@@ -108,7 +108,7 @@ function NewChatModal({ onClose , onSelectContact, authToken }){
                 <button
                   type="button"
                   className="new-chat-person-info"
-                  onClick={()=> onSelectContact(contact)}
+                  onClick={() => onSelectContact(contact)}
                 >
                   <span>{contact.name}</span>
                   <small>{contact.username}</small>

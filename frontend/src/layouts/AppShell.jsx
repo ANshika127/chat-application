@@ -1,4 +1,4 @@
-import { useState, useEffect} from "react";
+import { useState, useEffect, useCallback} from "react";
 import { apiRequest } from "../services/api";
 
 import ChatSidebar from "../components/ChatSidebar";
@@ -11,114 +11,6 @@ import Register from "../pages/Register";
 
 import "./AppShell.css";
 
-
-const chats = [
-  {
-    id: 1,
-    name: "Abhay",
-    message: "Nice!",
-    time: "9:16 AM",
-    unread: 0,
-    avatar: "A",
-    avatarColor: "avatar-orange",
-
-    messages: [
-      {
-        id: 1,
-        type: "incoming",
-        content: "Hey! How are you?",
-        time: "9:14 AM",
-      },
-      {
-        id: 2,
-        type: "outgoing",
-        content: "I'm good! What about you?",
-        time: "9:15 AM",
-      },
-      {
-        id: 3,
-        type: "incoming",
-        content: "Doing well 😊",
-        time: "9:16 AM",
-      },
-      {
-        id: 4,
-        type: "incoming-reply",
-        replyTo: "Doing well 😊",
-        replyAuthor:"Abhay",
-        content: "Doing well 😊",
-        time: "9:16 AM",
-      },
-      {
-        id: 5,
-        type: "outgoing",
-        content: "Nice!",
-        time: "9:16 AM",
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Jaini",
-    message: "See you tomorrow then",
-    time: "Yesterday",
-    unread: 2,
-    avatar: "J",
-    avatarColor: "avatar-blue",
-    messages: [
-      {
-        id: 1,
-        type: "incoming",
-        content: "Hey, Are you free tomorrow?",
-        time: "8:04 AM",
-      },
-      {
-        id: 2,
-        type: "outgoing",
-        content: "Yeah, I think so.",
-        time: "8:32 PM",
-      },
-      {
-        id: 3,
-        type: "incoming",
-        content: "See you tomorrow then 😊",
-        time: "8:33 PM",
-      },
-    ],
-  },
-  {
-    id: 3,
-    name: "Jasmine",
-    message: "No messages yet",
-    time: "",
-    unread: 0,
-    avatar: "J",
-    avatarColor: "avatar-purple",
-    messages: [],
-  },
-  {
-    id: 4,
-    name: "Mom",
-    message: "Call me when free",
-    time: "Mon",
-    unread: 1,
-    avatar: "M",
-    avatarColor: "avatar-yellow",
-    messages: [],
-  },
-  {
-    id: 5,
-    name: "Papa",
-    message: "OK, sounds good",
-    time: "Mon",
-    unread: 0,
-    avatar: "P",
-    avatarColor: "avatar-green",
-    messages: [],
-  },
-];
-
-
 function AppShell() {
   const [selectedChat, setSelectedChat] = useState(null);
   const [chatData, setChatData]= useState([]);
@@ -128,52 +20,44 @@ function AppShell() {
   const [authToken, setAuthToken] = useState(null);
   const [currentUserId, setCurrentUserId] = useState(null);
 
-  useEffect(()=>{
-    if(!authToken){
-      setChatData([]);
-      return;
-    }
-
-    fetchChats().catch((error)=>{
-      console.error("couldnt load chats:",error);
-    });
-  },[authToken])
-
-  const fetchChats = async () => {
+  const fetchChats = useCallback(async () => {
   const data = await apiRequest("/chats", {
     token: authToken,
   });
+
   const formattedChats = await Promise.all(
-    data.chats.map(async (chat)=>{
-      const name= chat.other_user.name || chat.other_user.username;
+    data.chats.map(async (chat) => {
+      const name = chat.other_user.name || chat.other_user.username;
 
       let latestMessage = "";
-      let latestTime ="";
-      
-      try{
-        const messageData = await apiRequest(`/chats/${chat.chat_id}/messages?limit=1`,{
-          token: authToken
-        });
+      let latestTime = "";
+
+      try {
+        const messageData = await apiRequest(
+          `/chats/${chat.chat_id}/messages?limit=1`,
+          { token: authToken }
+        );
 
         const messages = messageData.messages || [];
-        const latest = messages[messages.length -1];
+        const latest = messages[messages.length - 1];
 
-        if(latest){
+        if (latest) {
           latestMessage = latest.content;
-          latestTime= latest.sent_at 
-            ? new Date(latest.sent_at).toLocaleTimeString([],{
-              hour: "2-digit",
-              minute:"2-digit",
-            })
+          latestTime = latest.sent_at
+            ? new Date(latest.sent_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
             : "";
         }
-      } catch(error) {
+      } catch (error) {
         console.error(
-          `Could not laod preview for chat ${chat.chat_id}:`,
+          `Could not load preview for chat ${chat.chat_id}:`,
           error
         );
       }
-        return {
+
+      return {
         id: chat.chat_id,
         contactId: chat.other_user.user_id,
         name,
@@ -186,8 +70,22 @@ function AppShell() {
       };
     })
   );
-  setChatData(formattedChats);
-};
+
+  return formattedChats;
+}, [authToken]);
+
+useEffect(() => {
+  if (!authToken) return;
+
+  fetchChats()
+    .then((formattedChats) => {
+      setChatData(formattedChats);
+    })
+    .catch((error) => {
+      console.error("Couldn't load chats:", error);
+    });
+}, [authToken, fetchChats]);
+
 
   const handleNewChat =  async (contact) =>{
     try{
@@ -199,7 +97,8 @@ function AppShell() {
         },
       });
 
-      await fetchChats();
+      const formattedChats = await fetchChats()
+      setChatData(formattedChats);
       
       setSelectedChat(result.chat_id);
       setActiveView("chats");
@@ -232,9 +131,13 @@ function AppShell() {
   };
 
   const handleLogout= () =>{
+    setAuthToken(null);
+    setCurrentUserId(null);
     setIsAuthenticated(false);
     setAuthView("login");
     setActiveView("chats");
+    setSelectedChat(null);
+    setChatData([]);
   };
 
   return (
@@ -292,6 +195,7 @@ function AppShell() {
                 />
 
                 <ChatWorkspace
+                  key={selectedChat}
                   chats={chatData}
                   selectedChat={selectedChat}
                   setChatData={setChatData}

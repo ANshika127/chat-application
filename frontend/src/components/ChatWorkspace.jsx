@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Paperclip, Smile , Send, MoreVertical, MessageCircle, MoveDownRight,Reply, Pencil,Trash2 } from "lucide-react";
+import { Paperclip, Smile , Send, MoreVertical, MessageCircle, Pencil,Trash2 } from "lucide-react";
 import { apiRequest } from "../services/api";
 import EmojiPicker from "emoji-picker-react";
 import ConfirmationDialog from "./ConfirmationDialog";
@@ -54,19 +54,6 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
     };
   }, [activeMessageMenu]);
 
-  
-  useEffect(() => {
-    setMessageText("");
-    setReplyingTo(null);
-    setEditingMessage(null);
-    setSelectedFile(null);
-    setShowEmojiPicker(false);
-    setActiveMessageMenu(null);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  }, [selectedChat]);
 
   useEffect(()=>{
     if(!selectedChat || !authToken){
@@ -135,7 +122,7 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
     return () => {
       isActive = false;
     };
-  }, [selectedChat,authToken,currentUserId, setChatData]);
+  }, [selectedChat,authToken,currentUserId,selectedChatData?.name,setChatData]);
 
 
   const handleSend = async () => {
@@ -612,7 +599,7 @@ function ChatWorkspace({ chats, selectedChat, setChatData, authToken, currentUse
                     (item) => item.id !== messageId
                   );
 
-                  const latestMessage = updatedMessages[updatedMessages.legth - 1]
+                  const latestMessage = updatedMessages[updatedMessages.length - 1]
 
                   return {
                     ...chat,

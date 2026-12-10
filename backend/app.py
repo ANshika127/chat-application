@@ -72,7 +72,7 @@ def register_user():
     if len(username)<3 or len(username)>30:
         return {"error": "Username must be between 3 and 30 characters"},400
 
-    if len(name) >100:
+    if len(name) > 100:
         return {"error": "Name cannot exceed 100 characters"},400   
 
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
@@ -110,7 +110,7 @@ def register_user():
     db.session.commit()
 
     return{
-        "message":"USer registeration completed ",
+        "message":"User registration completed",
         "user_id": user.user_id
     },201
 

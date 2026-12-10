@@ -16,7 +16,7 @@ for key in ("DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD"):
         os.environ[key] = env_values[key]
 
 os.environ["DB_NAME"] = "chat_application_test"
-os.environ["JWT_SECRET_KEY"] = "test-only-secret-key"
+os.environ["JWT_SECRET_KEY"] = "test-only-secret-key-for-pytest-2026"
 
 sys.path.insert(0, str(BACKEND_DIR))
 

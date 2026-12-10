@@ -129,10 +129,10 @@ def login_user():
     user = User.query.filter_by(email=email).first()
 
     if not user:
-        return {"error":"Invalid Email or Password "},401
+        return {"error":"Invalid Email or Password"},401
 
     if not check_password_hash(user.password, password):
-        return {"error": "Invalid email or password"},401
+        return {"error": "Invalid Email or Password"},401
 
     access_token = create_access_token(identity= str(user.user_id))
 

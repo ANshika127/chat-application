@@ -1,5 +1,7 @@
-from models import User
 import pytest 
+from werkzeug.security import generate_password_hash
+from models import User
+from app import db 
 
 def test_user_registration(client):
     user_data = {
@@ -132,3 +134,114 @@ def test_registration_invalid_field(client, field, value, expected_error):
 
     assert response.status_code == 400
     assert response.get_json()["error"] == expected_error
+
+
+def create_login_user():
+    user = User(
+        username = "loginuser",
+        name = "Login User",
+        email = "login@example.com",
+        password = generate_password_hash("password123")
+    )
+
+    db.session.add(user)
+    db.session.commit()
+
+    return user
+
+def test_user_login(client):
+    user = create_login_user()
+
+    login_data = {
+        "email": "login@example.com",
+        "password": "password123"
+    }
+
+    response = client.post(
+        "/users/login",
+        json = login_data
+    )
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["message"] == "Login Successful"
+    assert data["access_token"] is not None
+    assert data["user_id"] == user.user_id
+    assert data["username"] == "loginuser"
+    assert data["name"] == "Login User"
+
+def test_user_login_empty_body(client):
+    response = client.post(
+        "/users/login",
+        json={}
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == "Request body is required"
+
+@pytest.mark.parametrize("missing_field",[
+    "email",
+    "password"
+])
+
+def test_user_login_missing_field(client, missing_field):
+    login_data ={
+        "email": "login@example.com",
+        "password": "password123"
+    }
+
+    login_data.pop(missing_field)
+
+    response = client.post(
+        "/users/login",
+        json = login_data
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()[ "error"] == "Email and password required"
+
+def test_user_login_nonexistent_email(client):
+    response = client.post(
+        "/users/login",
+        json ={
+            "email": "unknown@example.com",
+            "password": "password123"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.get_json()["error"] == "Invalid Email or Password"
+
+def test_user_login_incorrect_password(client):
+    create_login_user()
+
+    response = client.post(
+        "/users/login",
+        json={
+            "email": "login@example.com",
+            "password": "wrongpassword"
+        }
+    )
+
+    assert response.status_code == 401
+    assert response.get_json()["error"] == "Invalid Email or Password"
+
+def test_user_login_email_normalization(client):
+    user = create_login_user()
+
+    response = client.post(
+        "/users/login",
+        json = {
+            "email": "  LOGIN@EXAMPLE.COM  ",
+            "password": "password123"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+
+    assert data["user_id"] == user.user_id
+    assert data["username"] == "loginuser"

@@ -1,12 +1,16 @@
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-from dotenv import load_dotenv
 import re
 import os 
-from sqlalchemy import URL
-from models import db, User, Chat, Chat_participant,Messages
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+from dotenv import load_dotenv
+from sqlalchemy import URL
+from datetime import datetime
+
+from models import db, User, Chat, Chat_participant,Messages
+
 
 load_dotenv()
 
@@ -169,7 +173,7 @@ def get_users():
 def get_current_user():
 
     user_id = int(get_jwt_identity())
-    user = User.query.get(user_id) 
+    user = db.session.get(User, user_id) 
 
     if not user:
         return {"error":"User Not Found"},404
@@ -191,15 +195,15 @@ def update_current_user():
 
     user_id = int(get_jwt_identity())
 
-    user = User.query.get(user_id)
+    user = db.session.get(User,user_id)
 
     if not user:
         return {"error": "User not found"}, 404
 
     data = request.get_json()
 
-    if not data:
-        return {"error": "Request body is required"}, 400
+    if not isinstance(data, dict) or not data:
+        return {"error": "Request body must be a non-empty JSON object"}, 400
 
     name = data.get("name")
     username = data.get("username")
@@ -207,6 +211,20 @@ def update_current_user():
     dob = data.get("dob")
     profile_picture = data.get("profile_picture")
     bio = data.get("bio")
+
+    # Input type validation
+    string_fields = {
+        "username": username,
+        "name": name,
+        "phone_no": phone_no,
+        "dob": dob,
+        "profile_picture": profile_picture,
+        "bio": bio
+    }
+
+    for field, value in string_fields.items():
+        if value is not None and not isinstance(value, str):
+            return {"error": f"{field} must be a string"}, 400
 
     # Username validation
     if username is not None:
@@ -260,7 +278,15 @@ def update_current_user():
 
     # Optional fields
     if dob is not None:
-        user.dob = dob
+        if dob == "":
+            user.dob = None
+        else:
+            try:
+                user.dob = datetime.strptime(
+                    dob, "%Y-%m-%d"
+                ).date()
+            except ValueError:
+                return {"error": "Invalid date format. Use YYYY-MM-DD"}, 400
 
     if profile_picture is not None:
         user.profile_picture = profile_picture

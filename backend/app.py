@@ -448,7 +448,7 @@ def send_message(chat_id):
             "error":"Request Body is required"
         },400
 
-    content =data.get("content","").strip()
+    content = data.get("content","").strip()
 
     message_type = data.get("message_type","text")
 
@@ -465,7 +465,7 @@ def send_message(chat_id):
                 "error":"reply_to_message_id should be an integer"
             },400
 
-        replied_message = Messages.query.get(reply_to_message_id)
+        replied_message = db.session.get(Messages,reply_to_message_id)
 
         if not replied_message:
             return{
@@ -482,7 +482,7 @@ def send_message(chat_id):
             "error":"Message Content is required"
         },400
 
-    chat = Chat.query.get(chat_id)
+    chat = db.session.get(Chat,chat_id)
     if not chat:
         return{
             "error":"Chat not found"
@@ -524,7 +524,7 @@ def get_messages(chat_id):
 
     current_user_id = int(get_jwt_identity())
 
-    chat= Chat.query.get(chat_id)
+    chat= db.session.get(Chat,chat_id)
     if not chat:
         return{
             "error":"Chat Not Found"
@@ -592,7 +592,7 @@ def delete_message(message_id):
 
     current_user_id = int(get_jwt_identity())
 
-    message = Messages.query.get(message_id)
+    message = db.session.get(Messages,message_id)
 
     if not message:
         return{
@@ -608,7 +608,7 @@ def delete_message(message_id):
     db.session.commit()
 
     return{
-        "message":"Message Deleted Successfully "
+        "message":"Message Deleted Successfully"
     },200
 
 
@@ -617,7 +617,7 @@ def delete_message(message_id):
 def edit_message(message_id):
     current_user_id = int(get_jwt_identity())
     
-    message= Messages.query.get(message_id)
+    message= db.session.get(Messages,message_id)
 
     if not message:
         return{
@@ -648,7 +648,7 @@ def edit_message(message_id):
     db.session.commit()
 
     return{
-        "message":"Message updated successfully "
+        "message":"Message updated successfully"
     },200
 
 

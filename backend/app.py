@@ -309,13 +309,13 @@ def create_chat():
     data = request.get_json()
 
     if not data:
-        return {"error":" Request body is required "},400
+        return {"error": "Request body is required"},400
 
     target_user_id = data.get("user_id")
 
     if target_user_id is None:
         return {
-            "error":"Target User ID is required "
+            "error":"Target User ID is required"
         },400
     
     try:
@@ -327,10 +327,10 @@ def create_chat():
 
     if target_user_id == current_user_id:
         return{
-            "error":"You cant create a chat with yourself"
+            "error":"You cannot create a chat with yourself"
         },400
 
-    target_user = User.query.get(target_user_id)
+    target_user = db.session.get(User,target_user_id)
 
     if not target_user:
         return {
@@ -375,7 +375,7 @@ def create_chat():
     db.session.commit()
 
     return{
-        "message":"Chat created Successfully ",
+        "message":"Chat created Successfully",
         "chat_id":new_chat.chat_id
     },201
 
@@ -396,7 +396,7 @@ def get_chats():
 
     for participant in user_chats:
 
-        chat = Chat.query.get(participant.chat_id)
+        chat = db.session.get(Chat,participant.chat_id)
 
         if not chat:
             continue
@@ -415,7 +415,7 @@ def get_chats():
             continue
 
         # Get the other user's details
-        other_user = User.query.get(other_participant.user_id)
+        other_user = db.session.get(User,other_participant.user_id)
 
         if not other_user:
             continue
